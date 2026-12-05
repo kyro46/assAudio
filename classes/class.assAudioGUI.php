@@ -335,12 +335,34 @@ class assAudioGUI extends assQuestionGUI implements ilGuiQuestionScoringAdjustab
         
         $solution = '';
         $resultpath = '';
-        if (isset($user_solutions["value1"]))
+        
+        if (!empty($user_solutions["value1"]))
         {
+            $filename = basename($user_solutions["value1"]);
             $path = $this->object->getFileUploadPath($active_id);
-            $content = file_get_contents ($path . $user_solutions["value1"]);
-            $resultpath = $this->object->getFilePathWeb($active_id) . $user_solutions["value1"];
-            $solution = base64_encode($content);
+            $file = $path . $filename;
+            
+            if (is_file($file) && is_readable($file))
+            {
+                if ($show_manual_scoring)
+                {
+                    $content = file_get_contents($file);
+                    
+                    if ($content !== false)
+                    {
+                        $resultpath = 'data:audio/webm;base64,' . base64_encode($content);
+                    }
+                }
+                else
+                {
+                    $content = file_get_contents($file);
+                    
+                    if ($content !== false)
+                    {
+                        $solution = base64_encode($content);
+                    }
+                }
+            }
         }
         
         $solutiontemplate->setVariable("ID", $this->object->getId());
