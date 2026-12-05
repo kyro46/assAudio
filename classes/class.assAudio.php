@@ -406,7 +406,7 @@ class assAudio extends assQuestion implements ilObjQuestionScoringAdjustable, Qu
             
             if (!@file_exists($this->getFileUploadPath($active_id)))
                 ilFileUtils::makeDirParents($this->getFileUploadPath($active_id));
-                file_put_contents($path . $filename, base64_decode($answer["value1"]));
+            file_put_contents($path . $filename, base64_decode($answer["value1"]));
                 
             
             $this->getProcessLocker()->executeUserSolutionUpdateLockOperation(

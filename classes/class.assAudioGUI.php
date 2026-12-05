@@ -15,7 +15,7 @@ class assAudioGUI extends assQuestionGUI implements ilGuiQuestionScoringAdjustab
 	/**
 	 * @var ilassAudioPlugin	The plugin object
 	 */
-	var $plugin = null;
+    private ilassAudioPlugin $plugin;
 
 	/**
 	 * @var assAudio	The question object
@@ -95,13 +95,9 @@ class assAudioGUI extends assQuestionGUI implements ilGuiQuestionScoringAdjustab
 	    ?bool $is_save_cmd = null
 	    ): bool 
 	{
-	    global $DIC;
-	    $lng = $DIC->language();
-	    
 	    $save = $is_save_cmd ?? $this->isSaveCommand();
 	    
 		$this->getQuestionTemplate();
-		$plugin = $this->object->getPlugin();
 		
 		$form = new ilPropertyFormGUI();
 		$this->editForm = $form;
@@ -151,7 +147,7 @@ class assAudioGUI extends assQuestionGUI implements ilGuiQuestionScoringAdjustab
 		if (!$hasErrors)
 		{
 			$this->writeQuestionGenericPostData();
-			$this->object->setPoints( str_replace( ",", ".", $_POST["points"] ));
+			$this->writeQuestionSpecificPostData(new ilPropertyFormGUI());
 			$this->saveTaxonomyAssignments();
 			return 0;
 		}
@@ -216,7 +212,7 @@ class assAudioGUI extends assQuestionGUI implements ilGuiQuestionScoringAdjustab
 		$template->setVariable("MSG_EXISTING_ALTERNATE",$this->plugin->txt("msg_existing_alternate"));
 		
 		$questionoutput = $template->get();
-		$pageoutput = $this->outQuestionPage("", $is_question_postponed, $active_id, $questionoutput);
+		$pageoutput = $this->outQuestionPage("", $is_question_postponed, $active_id, $questionoutput, $show_specific_inline_feedback);
 		
 		return $pageoutput;
 	}

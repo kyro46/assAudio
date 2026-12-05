@@ -1,5 +1,5 @@
 # assAudio
-Audiorecorder-Questiontypeplugin for ILIAS 10 (for 5.2.x to 9 see branches and releases)
+Audiorecorder-Questiontypeplugin for ILIAS 11 (for 5.2.x to 10 see branches and releases)
 
 ### Questiontype to record audio without a Java-Applet or Adobe Flash ###
 

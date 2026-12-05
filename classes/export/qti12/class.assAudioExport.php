@@ -31,11 +31,6 @@ class assAudioExport extends assQuestionExport
 		// add question description
 		$a_xml_writer->xmlElement("qticomment", NULL, $this->object->getComment());
 		
-		// add estimated working time
-		//$workingtime = $this->object->getEstimatedWorkingTime();
-		//$duration = sprintf("P0Y0M0DT%dH%dM%dS", $workingtime["h"], $workingtime["m"], $workingtime["s"]);
-		//$a_xml_writer->xmlElement("duration", NULL, $duration);
-		
 		// add ILIAS specific metadata
 		$a_xml_writer->xmlStartTag("itemmetadata");
 		$a_xml_writer->xmlStartTag("qtimetadata");
@@ -128,8 +123,6 @@ class assAudioExport extends assQuestionExport
 			$a_xml_writer->xmlEndTag("itemfeedback");
 		}
 
-		$a_xml_writer = $this->addSolutionHints($a_xml_writer);
-		
 		$a_xml_writer->xmlEndTag("item");
 		$a_xml_writer->xmlEndTag("questestinterop");
 

@@ -29,7 +29,6 @@ class assAudioImport extends assQuestionImport
 		// empty session variable for imported xhtml mobs
 		unset($_SESSION["import_mob_xhtml"]);
 		$presentation = $item->getPresentation();
-		$duration = $item->getDuration();
 		$now = getdate();
 		$created = sprintf("%04d%02d%02d%02d%02d%02d", $now['year'], $now['mon'], $now['mday'], $now['hours'], $now['minutes'], $now['seconds']);
 
@@ -99,7 +98,6 @@ class assAudioImport extends assQuestionImport
 		$this->object->setOwner($ilUser->getId());
 		$this->object->setQuestion($this->QTIMaterialToString($item->getQuestiontext()));
 		$this->object->setObjId($questionpool_id);
-		//$this->object->setEstimatedWorkingTime($duration["h"], $duration["m"], $duration["s"]);
 		$this->object->setPoints($item->getMetadataEntry("POINTS"));
 		// additional content editing mode information
 		$this->object->setAdditionalContentEditingMode(
@@ -131,7 +129,6 @@ class assAudioImport extends assQuestionImport
 				{
 					$importfile = $this->getQplImportArchivDirectory() . '/' . $mob["uri"];
 				}
-				global $ilLog;
 				$ilLog->write($importfile);
 
 				$media_object =& ilObjMediaObject::_saveTempFileAsMediaObject(basename($importfile), $importfile, FALSE);
@@ -158,19 +155,7 @@ class assAudioImport extends assQuestionImport
 
 		// Now save the question again
 		$this->object->saveToDb();
-		
-		/*
-		// Save solutionhints
-		foreach ($solutionhints as $hint) {
-		    $h = new ilAssQuestionHint();
-		    $h->setQuestionId($this->object->getId());
-		    $h->setIndex($hint['index']);
-		    $h->setPoints($hint['points']);
-		    $h->setText($hint['txt']);
-		    $h->save();
-		}
-		*/
-		
+
 		// import mapping for tests
 		if ($tst_id > 0)
 		{
