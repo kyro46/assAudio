@@ -142,7 +142,10 @@ var localstream_{ID} = null;
 
 function presave_{ID}() {
 	presavecounter_{ID}++;
-	var blob_presave = new Blob(chunks_{ID}, {type: "audio/webm"});
+	var blob_presave = new Blob(chunks_{ID}, {
+	    type: mediaRecorder_{ID}.mimeType
+	});	
+
 	//var blob = new Blob(chunks_{ID}, {type: "video/webm"});
 
 	//save input as base64-string 
@@ -211,7 +214,27 @@ function onBtnRecordClicked_{ID} (){
 
 function startRecording_{ID}(stream) {
 	console.log('Start recording...');
-	mediaRecorder_{ID} = new MediaRecorder(stream);
+	
+	var mimeType = 'audio/webm;codecs=opus';
+	
+	if (!MediaRecorder.isTypeSupported(mimeType)) {
+	    alert('Ihr Browser unterstützt keine Audioaufnahme im Format WebM/Opus. Bitte verwenden Sie einen aktuellen Browser.');
+	
+	    stream.getTracks().forEach(function(track) {
+	        track.stop();
+	    });
+	
+	    recBtn_{ID}.disabled = false;
+	    confirmBtn_{ID}.disabled = false;
+	    pauseResBtn_{ID}.disabled = true;
+	    stopBtn_{ID}.disabled = true;
+	
+	    return;
+	}
+
+	mediaRecorder_{ID} = new MediaRecorder(stream, {
+	    mimeType: mimeType
+	});
 
     // AudioContext aktivieren
     audioCtx_{ID}.resume();
@@ -247,7 +270,10 @@ function startRecording_{ID}(stream) {
 	mediaRecorder_{ID}.onstop = function(){
 		console.log('Stopped  & state = ' + mediaRecorder_{ID}.state);
 
-		var blob = new Blob(chunks_{ID}, {type: "audio/webm"});
+		var blob = new Blob(chunks_{ID}, {
+		    type: mediaRecorder_{ID}.mimeType
+		});
+
 		//var blob = new Blob(chunks_{ID}, {type: "video/webm"});
 		chunks_{ID} = [];
 			
