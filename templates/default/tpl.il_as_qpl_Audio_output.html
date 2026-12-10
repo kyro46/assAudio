@@ -1,7 +1,10 @@
 {QUESTIONTEXT}
  <script src="Customizing/global/plugins/Modules/TestQuestionPool/Questions/assAudio/js/jquery.min.js"></script>
-<div id="visualizerDiv_{ID}" style = "text-align:center;">
-    <canvas id="visualizer_{ID}" height="60px"  margin-bottom: 0.5rem;"></canvas>
+<div id="visualizerDiv_{ID}" style="text-align:center; width:100%; max-width:300px; margin:0 auto;">
+    <canvas id="visualizer_{ID}"
+            height="60"
+            style="width:100%; height:60px; display:block; margin-bottom:0.5rem;">
+    </canvas>
 </div>
 <div id="player" style = "text-align:center;">
 	<audio id='media_{ID}' controls controlsList="nodownload" onloadeddata='showDuration_{ID}()' ></audio>
@@ -139,7 +142,10 @@ var localstream_{ID} = null;
 
 function presave_{ID}() {
 	presavecounter_{ID}++;
-	var blob_presave = new Blob(chunks_{ID}, {type: "audio/webm"});
+	var blob_presave = new Blob(chunks_{ID}, {
+	    type: mediaRecorder_{ID}.mimeType
+	});	
+
 	//var blob = new Blob(chunks_{ID}, {type: "video/webm"});
 
 	//save input as base64-string 
@@ -195,7 +201,6 @@ function onBtnRecordClicked_{ID} (){
 						}
 					});
 					
-					mediaElement_{ID}.srcObject = localstream_{ID};
 					startRecording_{ID}(stream);
 
 				}).catch(function(err) {
@@ -209,22 +214,40 @@ function onBtnRecordClicked_{ID} (){
 
 function startRecording_{ID}(stream) {
 	console.log('Start recording...');
-	mediaRecorder_{ID} = new MediaRecorder(stream);
+	
+	var mimeType = 'audio/webm;codecs=opus';
+	
+	if (!MediaRecorder.isTypeSupported(mimeType)) {
+	    alert('Ihr Browser unterstützt keine Audioaufnahme im Format WebM/Opus. Bitte verwenden Sie einen aktuellen Browser.');
+	
+	    stream.getTracks().forEach(function(track) {
+	        track.stop();
+	    });
+	
+	    recBtn_{ID}.disabled = false;
+	    confirmBtn_{ID}.disabled = false;
+	    pauseResBtn_{ID}.disabled = true;
+	    stopBtn_{ID}.disabled = true;
+	
+	    return;
+	}
 
-    visualize_{ID}(localstream_{ID});
-	$('#visualizer_{ID}').show();
-	
-	
+	mediaRecorder_{ID} = new MediaRecorder(stream, {
+	    mimeType: mimeType
+	});
+
+    // AudioContext aktivieren
+    audioCtx_{ID}.resume();
+    // Mikrofon visualisieren
+    visualize_{ID}(stream);
+    $('#visualizerDiv_{ID}').show();
+    
 	pauseResBtn_{ID}.textContent = "{PAUSE}";
 
 	mediaRecorder_{ID}.start(10);
 	
 	//since the stream started, we can start to save it
 	interval_{ID} = setInterval(presave_{ID}, 5000);
-
-	mediaElement_{ID}.srcObject =  localstream_{ID};
-	mediaElement_{ID}.play();
-	$("#media_{ID}").prop('muted', true);
 
 	mediaRecorder_{ID}.ondataavailable = function(e) {
 		//log('Data available...');
@@ -247,7 +270,10 @@ function startRecording_{ID}(stream) {
 	mediaRecorder_{ID}.onstop = function(){
 		console.log('Stopped  & state = ' + mediaRecorder_{ID}.state);
 
-		var blob = new Blob(chunks_{ID}, {type: "audio/webm"});
+		var blob = new Blob(chunks_{ID}, {
+		    type: mediaRecorder_{ID}.mimeType
+		});
+
 		//var blob = new Blob(chunks_{ID}, {type: "video/webm"});
 		chunks_{ID} = [];
 			
@@ -264,8 +290,10 @@ function startRecording_{ID}(stream) {
 
 		downloadLink_{ID}.href = mediaURL;
 		
+		mediaElement_{ID}.controls = true;
 		mediaElement_{ID}.srcObject = null;
 		mediaElement_{ID}.src = mediaURL;
+		mediaElement_{ID}.load();
 		downloadLink_{ID}.innerHTML = 'Download file';
 
 		var rand =  Math.floor((Math.random() * 10000000));
@@ -292,7 +320,8 @@ function onBtnStopClicked_{ID}(){
 	clearInterval(interval_{ID});
 	mediaRecorder_{ID}.stop();
 	mediaElement_{ID}.controls = true;
-	$("#media_{ID}").prop('muted', false);
+	mediaElement_{ID}.controls = true;
+	mediaElement_{ID}.srcObject = null;
 	//$('#visualizer_{ID}').hide();
 
 	recBtn_{ID}.disabled = false;
@@ -445,10 +474,15 @@ function visualize_{ID}(stream_{ID}) {
 	  }
 }
 
-window.onresize = function() {
-	  canvas_{ID}.width = mediaElement_{ID}.offsetWidth;
+function resizeVisualizer_{ID}() {
+    var container = document.getElementById('visualizerDiv_{ID}');
+
+    canvas_{ID}.width = container.clientWidth;
+    canvas_{ID}.height = 60;
 }
 
-window.onresize();
+window.addEventListener('resize', resizeVisualizer_{ID});
+
+resizeVisualizer_{ID}();
 </script>
 <input type="hidden" id="question_{ID}" name="question_{ID}"  value='{SOLUTION}'/>
